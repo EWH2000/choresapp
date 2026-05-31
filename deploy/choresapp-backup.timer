@@ -1,0 +1,13 @@
+# Run the choresapp backup once a day at 03:15.
+# Offset from pantryapp's 03:00 so the two snapshots don't overlap.
+# Install to ~/.config/systemd/user/ and: systemctl --user enable --now choresapp-backup.timer
+[Unit]
+Description=Daily choresapp SQLite backup
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+# Catch up on a missed run (e.g. server was off at 03:15).
+Persistent=true
+
+[Install]
+WantedBy=timers.target

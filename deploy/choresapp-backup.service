@@ -1,0 +1,11 @@
+# Oneshot service that snapshots the choresapp database.
+# Triggered by choresapp-backup.timer. Install to ~/.config/systemd/user/.
+[Unit]
+Description=choresapp SQLite backup
+# Need the app container running so `podman exec` works.
+Requires=choresapp.service
+After=choresapp.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/choresapp-backup.sh

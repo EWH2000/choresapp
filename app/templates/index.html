@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="add-card">
+    <!-- On submit, POST the form and replace #lists with the fresh lists
+         HTMX gets back. On success, reset the form for the next add. -->
+    <form id="add-form"
+          hx-post="/tasks"
+          hx-target="#lists"
+          hx-swap="innerHTML"
+          hx-on::after-request="if (event.detail.successful) this.reset()">
+        <input class="add-title" type="text" name="title"
+               placeholder="Add a task…" autocomplete="off" required>
+        <textarea class="add-desc" name="description" rows="2"
+                  placeholder="Notes (optional)" autocomplete="off"></textarea>
+        <div class="add-row">
+            <label class="field">Area
+                <select name="area">
+                    {% for a in areas %}
+                    <option value="{{ a.value }}"{{ ' selected' if a.value == 'other' }}>{{ a.value|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="field">Priority
+                <select name="priority">
+                    {% for p in priorities %}
+                    <option value="{{ p.value }}"{{ ' selected' if p.value == 'medium' }}>{{ p.value|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="field">Due
+                <input type="date" name="due_date">
+            </label>
+            <label class="field">Repeats
+                <select name="recurrence">
+                    {% for r in recurrences %}
+                    <option value="{{ r.value }}"{{ ' selected' if r.value == 'none' }}>{{ 'One-off' if r.value == 'none' else r.value|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+        <button class="btn btn-add" type="submit">Add task</button>
+    </form>
+</section>
+
+<section class="controls">
+    <!-- Search re-runs as you type (debounced). It includes the currently
+         checked filter chips so search + filters combine. -->
+    <input class="search" type="search" name="q"
+           placeholder="Search tasks…" autocomplete="off"
+           hx-get="/tasks"
+           hx-trigger="input changed delay:300ms, search"
+           hx-target="#lists"
+           hx-include=".filters input:checked">
+    <div class="filters">
+        <span class="filter-label">Area</span>
+        <label class="chip">
+            <input type="radio" name="area" value="" checked
+                   hx-get="/tasks" hx-target="#lists"
+                   hx-include=".search, .filters input:checked">
+            <span>All</span>
+        </label>
+        {% for a in areas %}
+        <label class="chip">
+            <input type="radio" name="area" value="{{ a.value }}"
+                   hx-get="/tasks" hx-target="#lists"
+                   hx-include=".search, .filters input:checked">
+            <span>{{ a.value|capitalize }}</span>
+        </label>
+        {% endfor %}
+    </div>
+    <div class="filters">
+        <span class="filter-label">Priority</span>
+        <label class="chip">
+            <input type="radio" name="priority" value="" checked
+                   hx-get="/tasks" hx-target="#lists"
+                   hx-include=".search, .filters input:checked">
+            <span>All</span>
+        </label>
+        {% for p in priorities %}
+        <label class="chip">
+            <input type="radio" name="priority" value="{{ p.value }}"
+                   hx-get="/tasks" hx-target="#lists"
+                   hx-include=".search, .filters input:checked">
+            <span>{{ p.value|capitalize }}</span>
+        </label>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="lists">
+    {% include "_lists.html" %}
+</section>
+{% endblock %}

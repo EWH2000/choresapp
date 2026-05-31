@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <!-- viewport-fit=cover lets the page use the full screen edge-to-edge -->
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Household Tasks</title>
+
+    <!-- PWA: lets a phone / the kitchen iPad "Add to Home Screen" and run
+         fullscreen, chrome-less. No service worker — over plain HTTP on the
+         LAN that's not a secure context, so one would never register; the
+         app needs the server for all data anyway. (Same call as pantryapp.) -->
+    <link rel="manifest" href="/static/manifest.webmanifest">
+    <meta name="theme-color" content="#e0653a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Tasks">
+    <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
+    <link rel="icon" href="/static/icons/icon.svg">
+
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <!-- HTMX is served locally, never from a CDN: the box only talks to the
+         LAN and may have no internet. -->
+    <script src="/static/js/htmx.min.js" defer></script>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <div class="eyebrow"><span class="pip"></span><span>command.home.arpa</span></div>
+            <h1>Household Tasks</h1>
+            <p class="tagline">Shared chores &amp; to-dos for the house.</p>
+        </header>
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>
